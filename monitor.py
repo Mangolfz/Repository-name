@@ -78,6 +78,8 @@ def query_kdniao(order):
     }
 
     # requests 会自动对表单字段进行URL编码
+    print("本次查询快递公司：", data.get("ShipperCode"))
+print("是否传入CustomerName：", "CustomerName" in data)
     response = requests.post(API_URL, data=form, timeout=25)
 
     response.raise_for_status()
