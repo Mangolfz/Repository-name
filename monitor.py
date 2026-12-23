@@ -56,9 +56,19 @@ def query_kdniao(order):
     if order["CustomerName"]:
         data["CustomerName"] = order["CustomerName"]
     # 快递鸟 Demo 的签名方式：MD5(RequestData JSON + ApiKey)，再 Base64。
+    
+    # 生成请求 JSON
     request_data = json.dumps(data)
-    digest = hashlib.md5((request_data + key).encode("utf-8")).digest()
-    sign = base64.b64encode(digest).decode("ascii")
+
+    # 官方签名：MD5十六进制小写字符串，再进行Base64编码
+    md5_hex = hashlib.md5(
+        (request_data + key).encode("utf-8")
+    ).hexdigest()
+
+    sign = base64.b64encode(
+        md5_hex.encode("utf-8")
+    ).decode("ascii")
+
     form = {
         "RequestType": "8001",
         "EBusinessID": eid,
@@ -66,7 +76,10 @@ def query_kdniao(order):
         "DataSign": sign,
         "DataType": "2",
     }
+
+    # requests 会自动对表单字段进行URL编码
     response = requests.post(API_URL, data=form, timeout=25)
+
     response.raise_for_status()
     try:
         result = response.json()
